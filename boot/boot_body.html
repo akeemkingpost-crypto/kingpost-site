@@ -1,0 +1,47 @@
+<div id="kp-boot" role="presentation" aria-hidden="true">
+<div class="kp-block">
+<svg class="kp-bsvg" viewBox="0 0 132 84" fill="none" stroke-width="9" stroke-linejoin="miter" stroke-linecap="square" aria-hidden="true">
+<path class="kp-bb kp-bb1" d="M66 76 L33.6 40.4" stroke="#94622A" stroke-width="7" stroke-linecap="butt"/>
+<path class="kp-bb kp-bb2" d="M66 76 L98.4 40.4" stroke="#94622A" stroke-width="7" stroke-linecap="butt"/>
+<path class="kp-bh kp-bh1" d="M66 76 L6 76 L66 10" stroke="#E8EEF3" stroke-linecap="butt"/>
+<path class="kp-bh kp-bh2" d="M66 76 L126 76 L66 10" stroke="#E8EEF3" stroke-linecap="butt"/>
+<path class="kp-btri" d="M6 76 L66 10 L126 76 Z" stroke="#E8EEF3" opacity="0"/>
+<path class="kp-bpost" d="M66 14 L66 76" stroke="#E8EEF3" stroke-linecap="butt"/>
+</svg>
+<span class="kp-bw">KINGPOST</span>
+</div>
+</div>
+<script>(function(){var b=document.getElementById('kp-boot');if(!b)return;var d=document.documentElement;
+if(d.classList.contains('kp-noboot')){b.parentNode.removeChild(b);return}
+try{sessionStorage.setItem('kp-boot','1')}catch(e){}
+var q=function(c){return b.querySelector(c)},blk=q('.kp-block'),svg=q('.kp-bsvg'),tri=q('.kp-btri'),post=q('.kp-bpost'),
+halves=[q('.kp-bh1'),q('.kp-bh2')],braces=[q('.kp-bb1'),q('.kp-bb2')];
+var vw=innerWidth,vh=innerHeight,W0=Math.min(Math.min(vw,vh)*.3,vw*.88/3.9,220);b.style.setProperty('--f',W0/48);
+function prep(p){var L=p.getTotalLength();p._L=L;p.style.strokeDasharray=L+' '+(L+1);p.style.strokeDashoffset=L;return L}
+var Lh=prep(halves[0]);prep(halves[1]);var Lp=prep(post),Lb=prep(braces[0]);prep(braces[1]);
+/* one pass at an even pace: the base runs out from the middle, up both sides to the peak, down the king post, then out along the braces */
+var D=Lh+Lp+Lb,DUR=1150,t0=null,done=false,timers=[],swapped=false;
+function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function set(p,len){p.style.strokeDashoffset=p._L-Math.max(0,Math.min(p._L,len))}
+function frame(){var now=performance.now();if(done)return;if(t0===null)t0=now;var u=Math.min(1,(now-t0)/DUR),s=D*ease(u);
+set(halves[0],s);set(halves[1],s);
+if(s>=Lh&&!swapped){swapped=true;tri.setAttribute('opacity','1');halves.forEach(function(h){h.style.display='none'})}
+set(post,s-Lh);set(braces[0],s-Lh-Lp);set(braces[1],s-Lh-Lp);
+if(u<1){requestAnimationFrame(frame);return}
+[post,braces[0],braces[1]].forEach(function(p){p.style.strokeDasharray='none'});var w=q('.kp-bw');later(function(){tween(320,function(u){var e=1-Math.pow(1-u,3);w.style.opacity=e;w.style.transform='translateX('+(-8*(1-e)*W0/48)+'px)'})},60);later(zoom,700)}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function tween(ms,fn,cb){var st=null;function f(){var n=performance.now();if(st===null)st=n;var u=Math.min(1,(n-st)/ms);fn(u);if(u<1)requestAnimationFrame(f);else if(cb)cb()}requestAnimationFrame(f)}
+function zoom(){if(done)return;b.classList.add('kp-zoom');
+var R=svg.getBoundingClientRect(),B=blk.getBoundingClientRect(),kk=R.width/132,ox=R.left+66*kk-B.left,oy=R.top+45*kk-B.top;
+blk.style.transformOrigin=ox+'px '+oy+'px';var s=Math.max(vw*1.4/(9*kk),vh*1.25/(62*kk)),dx=vw/2-(R.left+66*kk),dy=vh/2-(R.top+45*kk);
+var w=q('.kp-bw');function ez(x){return (1-Math.cos(Math.PI*x))/2}
+tween(1050,function(u){var e=ez(u),sc=Math.exp(Math.log(s)*e);w.style.opacity=Math.max(0,1-u*3);
+blk.style.transform='translate(calc(-50% + '+(dx*e)+'px),calc(-50% + '+(dy*e)+'px)) scale('+sc+')'},function(){b.classList.add('kp-open');reveal()})}
+function reveal(){if(done)return;done=true;timers.forEach(clearTimeout);d.classList.remove('kp-booting');tween(300,function(u){b.style.opacity=1-u});
+var hdr=document.querySelector('.kp-hdr');if(hdr){hdr.querySelectorAll('.kp-logo,.kp-logo *,.kp-lw').forEach(function(el){var s=el.style.animation;el.style.animation='none';void el.offsetWidth;el.style.animation=s})}
+setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},500)}
+function skip(){if(done)return;b.classList.add('kp-open');reveal()}
+b.addEventListener('click',skip);document.addEventListener('keydown',function kd(e){if(e.key==='Escape'||e.key===' '||e.key==='Enter'){skip();document.removeEventListener('keydown',kd)}});
+later(skip,7000);
+/* start only once the page has painted, so the first frames are not lost to loading */
+requestAnimationFrame(function(){requestAnimationFrame(function(){later(function(){requestAnimationFrame(frame)},200)})});})();</script>
