@@ -158,8 +158,7 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 84" fill="n
            'stroke-linejoin="miter" stroke-linecap="square"><path d="M66 76 L33.6 40.4" stroke="#94622A" stroke-width="7" stroke-linecap="butt"/>'
            '<path d="M66 76 L98.4 40.4" stroke="#94622A" stroke-width="7" stroke-linecap="butt"/><path d="M6 76 L66 10 L126 76 Z"/>'
            '<path d="M66 14 L66 76" stroke-linecap="butt"/></svg>')
-DESC = ('Kingpost builds websites, quoting and follow-up, and an AI receptionist for any business that runs on phone calls. '
-        'Phoenix, Arizona.')
+DESC = ('Affordable, done-for-you website design in Phoenix, AZ. Kingpost builds and runs websites, Google Business Profiles, quote follow-up and an AI receptionist for small businesses that run on phone calls.')
 
 
 def blobs(s):
@@ -186,7 +185,7 @@ def head(title, helmet, page_name=''):
             '<meta property="og:image:alt" content="Kingpost logo and name">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
             '<meta name="twitter:image" content="https://kingpost.llc/og-kingpost.png">\n'
-            '%s\n%s</head>\n' % (title, html.escape(DESC), ('<script>document.documentElement.classList.add("kp-offers-js")</script>\n' if page_name == '' else ''), html.escape(title), html.escape(DESC), page_name, blobs(helmet).strip(), (open(R+'/boot/boot.html').read() if page_name == '' else '')))
+            '%s\n%s</head>\n' % (title, html.escape(DESC), (('<link rel="canonical" href="https://kingpost.llc/">\n<script type="application/ld+json">' + open(R+'/static/ld.json').read().strip() + '</script>\n<script>document.documentElement.classList.add("kp-offers-js")</script>\n') if page_name == '' else '<link rel="canonical" href="https://kingpost.llc/' + page_name + '">\n'), html.escape(title), html.escape(DESC), page_name, blobs(helmet).strip(), (open(R+'/boot/boot.html').read() if page_name == '' else '')))
 
 
 def static_body(tpl):
@@ -225,6 +224,8 @@ def main():
     shutil.copy(R+'/media/apple-touch-icon.png', out / 'apple-touch-icon.png')
     shutil.copy(R+'/runtime.js', out / 'runtime.js')
     shutil.copy(R+'/site.js', out / 'site.js')
+    for f in ('llms.txt', 'robots.txt', 'sitemap.xml'):
+        shutil.copy(R+'/static/'+f, out / f)
     for name in ('Privacy', 'Terms'):
         title, helmet, tpl, _ = page(R+'/src/%s.dc.html' % name)
         assert '{{' not in tpl
